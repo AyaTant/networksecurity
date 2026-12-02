@@ -1,14 +1,24 @@
+"""Quick connectivity check for the MongoDB Atlas cluster.
+
+Reads the connection string from the MONGODB_URL_KEY environment variable
+(set it in a local .env file; see .env.example). Never hard-code credentials.
+"""
+import os
+
+import certifi
+from dotenv import load_dotenv
 from pymongo.mongo_client import MongoClient
 from pymongo.server_api import ServerApi
 
-uri = "mongodb+srv://ayatantaoui12_db_user:Aotnnt123@cluster0.toicub7.mongodb.net/?appName=Cluster0"
+load_dotenv()
+uri = os.getenv("MONGODB_URL_KEY")
+if not uri:
+    raise SystemExit("MONGODB_URL_KEY is not set. Copy .env.example to .env and fill it in.")
 
-# Create a new client and connect to the server
-client = MongoClient(uri, server_api=ServerApi('1'))
+client = MongoClient(uri, server_api=ServerApi("1"), tlsCAFile=certifi.where())
 
-# Send a ping to confirm a successful connection
 try:
-    client.admin.command('ping')
+    client.admin.command("ping")
     print("Pinged your deployment. You successfully connected to MongoDB!")
 except Exception as e:
     print(e)
